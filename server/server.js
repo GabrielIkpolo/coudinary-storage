@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({
   origin: process.env.CORS_ORIGIN?.split(',').map(s => s.trim()) || '*',
 }));
+
 app.use(express.json());
 
 // Static: serve local uploads

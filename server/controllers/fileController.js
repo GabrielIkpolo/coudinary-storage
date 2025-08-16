@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { saveLocal } from '../util/localStorage.js'
 import { saveCloudinary, saveCloudinaryFromPath } from '../util/cloudinaryStorage.js';
+import { cloudinary } from '../util/cloudinary.js';
 
 const prisma = new PrismaClient();
 
@@ -59,6 +60,29 @@ export const getAllFiles = async (req, res, next) => {
   try {
     const files = await prisma.file.findMany({ orderBy: { uploadedAt: 'desc' } });
     res.json(files);
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+export const deleteAFile = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const file = await prisma.file.findUnique({ where: { id } });
+    if (!file) return res.status(404).json({ error: 'File not found' });
+
+    if (file.type === 'local' && file.providerId) {
+      const filePath = path.join(process.cwd(), 'file-storage', file.providerId);
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    }
+
+    if (file.type === 'cloudinary' && file.providerId) {
+      await cloudinary.uploader.destroy(file.providerId);
+    }
+
+    await prisma.file.delete({ where: { id } });
+    res.json({ message: 'File deleted successfully' });
   } catch (err) {
     next(err);
   }

@@ -1,4 +1,5 @@
-import { cloudinary } from '../util/cloudinary.js';
+
+import { cloudinary } from "./cloudinary.js";
 
 // Uploads buffer using upload_stream (works with memoryStorage)
 export const saveCloudinary = (file) => new Promise((resolve, reject) => {
